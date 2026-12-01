@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import {
+  maxCountInWindow,
   minWindowMsForCount,
   planRevealOffsets,
   revealsSafe,
@@ -14,8 +15,9 @@ export function Demo() {
   const view = useMemo(() => {
     const gate = revealsSafe(count, windowMs);
     const min = minWindowMsForCount(count);
+    const max = maxCountInWindow(windowMs);
     const plan = planRevealOffsets(count, windowMs);
-    return { gate, min, plan };
+    return { gate, min, max, plan };
   }, [count, windowMs]);
 
   return (
@@ -23,7 +25,8 @@ export function Demo() {
       <p className="kicker">Educational reference</p>
       <h1>Three reveals a second, not four</h1>
       <p className="lede">
-        3 in 1000 ms stays 3. 4 becomes a single reveal. Nothing is animated. Not a WCAG audit.
+        3 in 1000 ms stays 3. 4 becomes a single reveal. Animations lab clamps to 3; this lab
+        collapses to 1. Nothing is animated. Not a WCAG audit.
       </p>
 
       <label>
@@ -55,6 +58,11 @@ export function Demo() {
             shown <strong>{view.gate.shown}</strong> · slowed{" "}
             <strong>{String(view.gate.slowed)}</strong>
           </p>
+          {view.max.ok && (
+            <p>
+              Max unslowed in this window: <strong>{view.max.maxCount}</strong>
+            </p>
+          )}
           {view.min.ok && (
             <p>
               Minimum window for {count} unslowed reveals:{" "}
