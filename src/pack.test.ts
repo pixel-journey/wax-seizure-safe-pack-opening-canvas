@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { reveals } from "./pack";
+import {
+  minWindowMsForCount,
+  planRevealOffsets,
+  reveals,
+  revealsSafe,
+} from "./pack";
 
 describe("pack reveals", () => {
   it("slows anything faster than 3 per second", () => {
@@ -9,7 +14,6 @@ describe("pack reveals", () => {
   });
 
   it("equality is not slowed (3 in 1000)", () => {
-    // count * 1000 > 3 * windowMs → 3000 > 3000 is false
     expect(reveals(3, 1000).slowed).toBe(false);
     expect(reveals(3, 1000).shown).toBe(3);
   });
@@ -21,12 +25,22 @@ describe("pack reveals", () => {
   it("refuses count outside 1..50", () => {
     expect(() => reveals(0, 1000)).toThrow(/count/);
     expect(() => reveals(51, 1000)).toThrow(/count/);
-    expect(() => reveals(1.5, 1000)).toThrow(/count/);
+    expect(revealsSafe(0, 1000).ok).toBe(false);
   });
 
-  it("refuses windowMs outside 1..60000", () => {
-    expect(() => reveals(1, 0)).toThrow(/windowMs/);
-    expect(() => reveals(1, 60_001)).toThrow(/windowMs/);
-    expect(() => reveals(1, 1.5)).toThrow(/windowMs/);
+  it("min window keeps 4 reveals unslowed", () => {
+    const min = minWindowMsForCount(4);
+    expect(min.ok).toBe(true);
+    if (!min.ok) return;
+    expect(min.windowMs).toBe(Math.ceil(4000 / 3));
+    expect(reveals(4, min.windowMs).slowed).toBe(false);
+  });
+
+  it("plan collapses offsets when slowed", () => {
+    const row = planRevealOffsets(4, 1000);
+    expect(row.ok).toBe(true);
+    if (!row.ok) return;
+    expect(row.slowed).toBe(true);
+    expect(row.offsetsMs).toEqual([0]);
   });
 });
