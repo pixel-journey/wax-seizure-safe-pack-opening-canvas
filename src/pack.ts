@@ -29,6 +29,19 @@ export function revealsSafe(
 }
 
 /**
+ * Maximum unslowed reveal count in windowMs at ≤3 / second.
+ * floor(3 * windowMs / 1000), at least 0.
+ */
+export function maxCountInWindow(
+  windowMs: number
+): { ok: false; reason: string } | { ok: true; maxCount: number } {
+  if (!Number.isInteger(windowMs) || windowMs < 1 || windowMs > 60_000) {
+    return { ok: false, reason: "windowMs must be an integer from 1 to 60000" };
+  }
+  return { ok: true, maxCount: Math.floor((3 * windowMs) / 1000) };
+}
+
+/**
  * Minimum window (ms) so `count` reveals stay at or under 3 per second.
  * Equality allowed: count * 1000 <= 3 * windowMs → windowMs >= ceil(count * 1000 / 3).
  */
