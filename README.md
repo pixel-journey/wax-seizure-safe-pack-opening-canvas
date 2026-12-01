@@ -14,14 +14,15 @@ Slowed when `count * 1000 > 3 * windowMs`. Equality is **not** slowed. When slow
 | `reveals(3, 1000)` | `{ shown: 3, slowed: false }` |
 | `reveals(4, 1000)` | `{ shown: 1, slowed: true }` |
 | `reveals(3, 999)` | `{ shown: 1, slowed: true }` |
+| `maxCountInWindow(1000)` | maxCount **3** |
 | `minWindowMsForCount(4)` | window that keeps 4 unslowed |
 
 ## What is actually in the repo
 
 | Piece | Role |
 | --- | --- |
-| `src/pack.ts` | `reveals`, `revealsSafe`, `minWindowMsForCount`, `planRevealOffsets` |
-| `src/pack.test.ts` | Bounds, equality, collapse, min window |
+| `src/pack.ts` | `reveals`, `revealsSafe`, **`maxCountInWindow`**, `minWindowMsForCount`, `planRevealOffsets` |
+| `src/pack.test.ts` | Bounds, equality, collapse, max/min window |
 | `src/Demo.tsx` | Count / window controls |
 | [docs/API-USAGE.md](docs/API-USAGE.md) | Not animation / not WCAG |
 | [EDUCATION.md](EDUCATION.md) | Course |
