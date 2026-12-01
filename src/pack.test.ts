@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  maxCountInWindow,
   minWindowMsForCount,
   planRevealOffsets,
   reveals,
@@ -26,6 +27,15 @@ describe("pack reveals", () => {
     expect(() => reveals(0, 1000)).toThrow(/count/);
     expect(() => reveals(51, 1000)).toThrow(/count/);
     expect(revealsSafe(0, 1000).ok).toBe(false);
+  });
+
+  it("maxCountInWindow is 3 for 1000ms", () => {
+    const row = maxCountInWindow(1000);
+    expect(row.ok).toBe(true);
+    if (!row.ok) return;
+    expect(row.maxCount).toBe(3);
+    expect(reveals(row.maxCount, 1000).slowed).toBe(false);
+    expect(reveals(row.maxCount + 1, 1000).slowed).toBe(true);
   });
 
   it("min window keeps 4 reveals unslowed", () => {
